@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Addition Fun Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --g1: #ffd6f5;
+      --g2: #c9e7ff;
+      --g3: #fff3b0;
+      --card: #ffffffee;
+      --ink: #3a2a6b;
+      --shadow: #0002
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --g1: #5b2a86;
+        --g2: #1f4e8c;
+        --g3: #7a5a1e;
+        --card: #2d2358ee;
+        --ink: #fff
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --g1: #5b2a86;
+      --g2: #1f4e8c;
+      --g3: #7a5a1e;
+      --card: #2d2358ee;
+      --ink: #fff
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html {
+      color-scheme: light dark
+    }
+
+    body {
+      margin: 0;
+      font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background: #fde9d9;
+      overflow-x: hidden
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url(background.jpg) center bottom/100% 100% no-repeat, linear-gradient(160deg, #ffd6f5, #c9e7ff, #fff3b0);
+      pointer-events: none
+    }
+
+    @media (orientation:portrait) {
+      body::before {
+        background-size: cover
+      }
+    }
+
+    .float {
+      position: fixed;
+      font-size: 34px;
+      opacity: .5;
+      animation: fl 9s linear infinite;
+      pointer-events: none
+    }
+
+    @keyframes fl {
+      from {
+        transform: translateY(110vh) rotate(0)
+      }
+
+      to {
+        transform: translateY(-20vh) rotate(360deg)
+      }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 14px;
+      position: relative;
+      z-index: 1
+    }
+
+    h1 {
+      margin: 6px 0;
+      text-align: center;
+      font-size: 34px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff3d81, #ff9f1c, #2ec4b6, #3a86ff, #8338ec);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 0 var(--shadow))
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 19px;
+      margin: 6px 4px;
+      gap: 6px
+    }
+
+    .pill {
+      background: var(--card);
+      padding: 4px 14px;
+      border-radius: 30px;
+      box-shadow: 0 4px 0 var(--shadow);
+      border: none;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800
+    }
+
+    .prog {
+      height: 16px;
+      border-radius: 12px;
+      background: var(--card);
+      overflow: hidden;
+      margin: 6px 4px 12px;
+      box-shadow: 0 3px 0 var(--shadow)
+    }
+
+    .prog i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #ff3d81, #ffd23f, #2ec4b6);
+      border-radius: 12px;
+      transition: width .5s
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 30px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 0 var(--shadow);
+      border: 4px dashed #ff9f1c
+    }
+
+    .pics {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .grp {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 190px;
+      padding: 8px;
+      border-radius: 20px
+    }
+
+    .g1 {
+      background: #ffe0ec55;
+      border: 3px solid #ff7aa8
+    }
+
+    .g2 {
+      background: #d8f5ff55;
+      border: 3px solid #3aa8ff
+    }
+
+    .it {
+      font-size: 36px;
+      animation: pop .5s backwards;
+      display: inline-block
+    }
+
+    .sm .it {
+      font-size: 28px
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0) rotate(-90deg)
+      }
+
+      70% {
+        transform: scale(1.3)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    .plus {
+      font-size: 44px;
+      font-weight: 800;
+      color: #ff3d81
+    }
+
+    .eq {
+      font-size: 48px;
+      font-weight: 800;
+      margin: 10px 0
+    }
+
+    .eq span {
+      display: inline-block;
+      min-width: 66px;
+      border-radius: 16px;
+      padding: 0 10px;
+      background: #ffd23f;
+      color: #3a2a6b;
+      box-shadow: 0 4px 0 var(--shadow)
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .ch {
+      font: inherit;
+      font-size: 38px;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 22px;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #0003;
+      transition: transform .1s
+    }
+
+    .ch:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #0003
+    }
+
+    .c0 {
+      background: #ff4d6d
+    }
+
+    .c1 {
+      background: #2ec4b6
+    }
+
+    .c2 {
+      background: #ff9f1c
+    }
+
+    .c3 {
+      background: #8338ec
+    }
+
+    .ch.good {
+      background: #22c55e;
+      animation: jump .6s
+    }
+
+    .ch.bad {
+      background: #999;
+      animation: shake .4s
+    }
+
+    @keyframes jump {
+      40% {
+        transform: translateY(-18px) scale(1.15)
+      }
+    }
+
+    @keyframes shake {
+      25% {
+        transform: translateX(-10px)
+      }
+
+      75% {
+        transform: translateX(10px)
+      }
+    }
+
+    .msg {
+      min-height: 40px;
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 12px
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 10px 26px;
+      border: none;
+      border-radius: 40px;
+      color: #fff;
+      background: linear-gradient(90deg, #ff3d81, #ff9f1c);
+      box-shadow: 0 6px 0 #0003;
+      cursor: pointer;
+      margin: 10px 4px 0
+    }
+
+    .btn.alt {
+      background: linear-gradient(90deg, #3a86ff, #8338ec)
+    }
+
+    .big {
+      font-size: 90px;
+      animation: jump 1s infinite
+    }
+
+    .conf {
+      position: fixed;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      z-index: 5;
+      pointer-events: none;
+      animation: fall 1.8s ease-in forwards
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg)
+      }
+    }
+
+    .mascot {
+      font-size: 50px;
+      display: inline-block;
+      animation: jump 2s infinite
+    }
+
+    .lv {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 24px;
+      color: #fff;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #0003
+    }
+
+    .lv:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #0003
+    }
+
+    .lv .e {
+      font-size: 44px
+    }
+
+    .lv b {
+      font-size: 24px;
+      display: block;
+      line-height: 1.1
+    }
+
+    .lv small {
+      font-size: 16px;
+      opacity: .95
+    }
+
+    .lv .st {
+      margin-left: auto;
+      font-size: 22px
+    }
+
+    .lv.lock {
+      filter: grayscale(.85);
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      overflow: auto
+    }
+
+    body {
+      position: relative;
+      min-height: 100dvh
+    }
+
+    .app {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain
+    }
+
+    @media (max-height:760px) {
+      h1 {
+        font-size: 26px;
+        margin: 2px
+      }
+
+      .top {
+        margin: 2px 4px
+      }
+
+      .prog {
+        margin: 4px 4px 8px
+      }
+
+      .card {
+        padding: 10px
+      }
+
+      .it {
+        font-size: 30px
+      }
+
+      .sm .it {
+        font-size: 24px
+      }
+
+      .eq {
+        font-size: 38px;
+        margin: 4px 0
+      }
+
+      .ch {
+        font-size: 30px;
+        padding: 4px
+      }
+
+      .msg {
+        font-size: 20px;
+        min-height: 28px;
+        margin-top: 6px
+      }
+
+      .plus {
+        font-size: 34px
+      }
+
+      .mascot {
+        font-size: 38px
+      }
+
+      .big {
+        font-size: 64px
+      }
+    }
+
+    .app {
+      background: rgba(255, 255, 255, .78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 34px;
+      padding: 14px 16px 18px;
+      box-shadow: 0 12px 30px #0003;
+      width: min(94vw, 520px)
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) .app {
+        background: rgba(35, 28, 70, .82)
+      }
+    }
+
+    :root[data-theme="dark"] .app {
+      background: rgba(35, 28, 70, .82)
+    }
+
+    .hd {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px
+    }
+
+    .hd .mascot {
+      font-size: 46px
+    }
+
+    h1 {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      color: #6a3df0;
+      filter: none;
+      text-shadow: 0 3px 0 #fff, 0 5px 0 #0002;
+      font-size: 36px;
+      margin: 0
+    }
+
+    .top {
+      justify-content: space-between;
+      margin: 10px 2px 6px
+    }
+
+    .prog {
+      border: 3px solid #fff;
+      height: 18px
+    }
+
+    .card {
+      box-shadow: 0 5px 0 var(--shadow)
+    }
+
+    @media (max-height:760px) {
+      .hd .mascot {
+        font-size: 34px
+      }
+
+      h1 {
+        font-size: 28px
+      }
+    }
+
+    .app {
+      width: min(94vw, 680px);
+      padding: clamp(10px, 2.4vh, 22px) clamp(14px, 3vw, 28px) clamp(12px, 3vh, 24px)
+    }
+
+    .card {
+      background: transparent;
+      border: none !important;
+      box-shadow: none;
+      padding: 0
+    }
+
+    .prog {
+      background: #e4dcff;
+      border: none;
+      height: 16px;
+      box-shadow: inset 0 2px 0 #0002;
+      margin: 6px 2px clamp(8px, 2vh, 16px)
+    }
+
+    .hd .mascot {
+      font-size: clamp(34px, 6.5vh, 56px)
+    }
+
+    h1 {
+      font-size: clamp(26px, 5.4vh, 44px)
+    }
+
+    .top {
+      font-size: clamp(16px, 2.8vh, 22px)
+    }
+
+    .grp {
+      max-width: 300px;
+      padding: clamp(4px, 1vh, 10px)
+    }
+
+    .it {
+      font-size: clamp(28px, 5.6vh, 46px)
+    }
+
+    .sm .it {
+      font-size: clamp(26px, 5vh, 40px)
+    }
+
+    .eq {
+      font-size: clamp(36px, 7.4vh, 60px);
+      margin: clamp(6px, 1.6vh, 14px) 0
+    }
+
+    .eq span {
+      min-width: clamp(60px, 10vh, 84px)
+    }
+
+    .plus {
+      font-size: clamp(34px, 6vh, 50px)
+    }
+
+    .choices {
+      gap: clamp(8px, 1.8vh, 16px)
+    }
+
+    .ch {
+      font-size: clamp(30px, 6vh, 44px);
+      padding: clamp(6px, 1.5vh, 14px);
+      border-radius: 24px
+    }
+
+    .msg {
+      font-size: clamp(18px, 3vh, 26px);
+      margin-top: clamp(6px, 1.6vh, 14px)
+    }
+
+    .app {
+      max-width: 680px
+    }
+
+    .hd {
+      padding-top: 6px;
+      margin-bottom: 4px
+    }
+
+    h1 {
+      white-space: nowrap;
+      font-size: clamp(24px, min(5.4vh, 8vw), 44px)
+    }
+
+    .hd .mascot {
+      font-size: clamp(32px, min(6.5vh, 10vw), 56px)
+    }
+
+    h1 {
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 3px 3px 0 #fff, 0 -3px 0 #fff, 0 3px 0 #fff, -3px 0 0 #fff, 3px 0 0 #fff, 0 6px 0 #0003
+    }
+
+    h1 span {
+      display: inline-block;
+      animation: hb 2.4s ease-in-out infinite
+    }
+
+    h1 span:nth-child(2n) {
+      animation-delay: .2s
+    }
+
+    h1 span:nth-child(3n) {
+      animation-delay: .4s
+    }
+
+    h1 .sp {
+      width: .3em
+    }
+
+    @keyframes hb {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-4px) rotate(-2deg)
+      }
+    }
+
+    /* ---- nicer container ---- */
+    .app {
+      --ink: #3a2a6b;
+      --card: #fffffff0;
+      color: #3a2a6b;
+      background: linear-gradient(#fffffff4, #fffffff4) padding-box, linear-gradient(135deg, #ff7aa8, #ffc65c, #7fe0c4, #7ab8ff, #b58cff) border-box;
+      border: 6px solid transparent;
+      border-radius: 40px;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 0 18px 40px #0003, 0 0 0 8px #ffffff80
+    }
+
+    :root[data-theme="dark"] .app {
+      background: linear-gradient(#fffffff4, #fffffff4) padding-box, linear-gradient(135deg, #ff7aa8, #ffc65c, #7fe0c4, #7ab8ff, #b58cff) border-box
+    }
+
+    .hd {
+      width: fit-content;
+      margin: 0 auto 4px;
+      padding: 2px 22px 2px 14px;
+      border-radius: 40px;
+      background: linear-gradient(90deg, #ffe3f1, #fff1c9, #d9f7ee);
+      box-shadow: inset 0 -3px 0 #0001, 0 3px 0 #0001
+    }
+
+    .hd::after {
+      content: "\2B50";
+      font-size: clamp(18px, 3.4vh, 30px);
+      animation: hb 2s ease-in-out infinite
+    }
+
+    #q {
+      background: #ffefb8
+    }
+
+    #s {
+      background: #ffd9ea
+    }
+
+    .top .pill {
+      box-shadow: 0 3px 0 #0002
+    }
+
+    .prog {
+      background: #eee8ff
+    }
+
+    .pics {
+      background: linear-gradient(180deg, #fff8e1, #fff);
+      border-radius: 30px;
+      padding: clamp(8px, 1.8vh, 18px);
+      box-shadow: inset 0 3px 10px #0001, 0 0 0 3px #ffe9a8
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="hd"><span class="mascot" id="m">🐻</span>
+      <h1 aria-label="Addition Fun!"><span style="color:#ff3d81">A</span><span style="color:#ff9f1c">d</span><span
+          style="color:#2ec4b6">d</span><span style="color:#3a86ff">i</span><span style="color:#8338ec">t</span><span
+          style="color:#ff3d81">i</span><span style="color:#ff9f1c">o</span><span style="color:#2ec4b6">n</span><span
+          class="sp"></span><span style="color:#8338ec">F</span><span style="color:#ff3d81">u</span><span
+          style="color:#ff9f1c">n</span><span style="color:#ff3d81">!</span></h1>
+    </div>
+    <div class="top"><span class="pill" id="q"></span><span class="pill" id="s"></span></div>
+    <div class="prog"><i id="p"></i></div>
+    <div class="card" id="box"></div>
+  </div>
+  <script>
+    var TOYS = ["🧸", "🚗", "⚽", "🎈"];
+    var LV = [
+      {n: "Fruits", e: "🍎", items: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍍", "🍒"], max: 5, c: "#ff4d6d", d: "Easy · totals up to 5"},
+      {n: "Vegetables", e: "🥕", items: ["🥕", "🌽", "🍅", "🥦", "🍆", "🥔", "🌶️", "🥒"], max: 8, c: "#2ec4b6", d: "Totals up to 8"},
+      {n: "Stationery", e: "✏️", items: ["✏️", "📏", "📒", "🖍️", "✂️", "📎", "🖊️", "📌"], max: 10, c: "#ff9f1c", d: "Totals up to 10"},
+      {n: "Chairs & Furniture", e: "🪑", items: ["🪑", "🪑", "🛏️", "🪞", "🚪", "🪟"], max: 12, c: "#3a86ff", d: "Totals up to 12"},
+      {n: "Super Mix", e: "🌈", items: null, max: 10, c: "#8338ec", d: "Everything mixed"}];
+    var NQ = 5, level = 0, Q = [], i = 0, score = 0, tries = 0, locked = false, ac = null, stars = load();
+    var box = document.getElementById("box");
+    function load() {try {var s = JSON.parse(localStorage.getItem("addfun5")); if (s && s.length === 5) return s} catch (e) { } return [0, 0, 0, 0, 0]}
+    function save() {try {localStorage.setItem("addfun5", JSON.stringify(stars))} catch (e) { } }
+    function sfx(f, d, delay, type, to) {setTimeout(function () {try {ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || "triangle"; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + d)} catch (e) { } }, delay || 0)}
+    function bell(f, d, w) {sfx(f, d, w, "sine"); sfx(f * 2, d * .6, w, "sine"); sfx(f * 3, d * .3, w, "sine")}
+    function tap() {sfx(350, .12, 0, "sine", 1100); sfx(1400, .05, 90, "sine")}
+    function wrong() {sfx(520, .3, 0, "sine", 220); sfx(380, .3, 230, "sine", 160)}
+    function whoosh() {sfx(180, .28, 0, "sine", 900); sfx(900, .08, 300, "sine", 1500)}
+    function yay() {[523, 659, 784, 1047].forEach(function (f, k) {bell(f, .35, k * 110)});[1568, 1976, 2349, 2637].forEach(function (f, k) {sfx(f, .12, 520 + k * 70, "sine")})}
+    function fanfare() {[523, 523, 784, 784, 880, 880, 784, 698, 698, 659, 659, 587, 587, 523].forEach(function (f, k) {bell(f, .4, k * 210)});[1047, 1319, 1568, 2093, 2637].forEach(function (f, k) {sfx(f, .15, 3100 + k * 90, "sine")}); bell(1047, 1.2, 3500)}
+    function confetti(n) {var c = ["#ff3d81", "#ffd23f", "#2ec4b6", "#3a86ff", "#8338ec", "#ff9f1c"]; for (var k = 0; k < n; k++) {var d = document.createElement("div"); d.className = "conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = c[k % 6]; d.style.borderRadius = k % 2 ? "50%" : "2px"; d.style.animationDelay = Math.random() * .4 + "s"; document.body.appendChild(d); setTimeout(function (x) {x.remove()}, 2400, d)} }
+    function pool(l) {if (LV[l].items) return LV[l].items; var a = []; for (var k = 0; k < 4; k++)a = a.concat(LV[k].items.slice(0, 3)); return a.concat(TOYS)}
+    function mk(l) {
+      Q = []; var seen = {}, mx = LV[l].max, p = pool(l), tries = 0;
+      while (Q.length < NQ && tries++ < 200) {
+        var a = 1 + Math.floor(Math.random() * Math.min(9, mx - 1)), b = 1 + Math.floor(Math.random() * Math.min(9, mx - a));
+        var key = a + "+" + b; if (seen[key] || (l > 0 && a + b <= 2)) continue; if (a + b < 3) continue; seen[key] = 1; Q.push([p[Math.floor(Math.random() * p.length)], a, b])
+      }
+      while (Q.length < NQ) Q.push([p[0], 1, mx - 1])
+    }
+    function total() {return stars.reduce(function (a, b) {return a + b}, 0)}
+    function menu() {
+      document.getElementById("q").textContent = "Pick a level!"; document.getElementById("s").textContent = "⭐ " + total();
+      document.getElementById("p").style.width = "0"; document.getElementById("m").textContent = "🐻";
+      box.style.borderColor = "#ff9f1c";
+      var h = ""; LV.forEach(function (L, k) {
+        var open = k === 0 || stars[k - 1] > 0;
+        h += '<button class="lv' + (open ? '' : ' lock') + '" style="background:' + L.c + '" data-k="' + k + '"><span class="e">' + (open ? L.e : '🔒') + '</span><span><b>Level ' + (k + 1) + ': ' + L.n + '</b><small>' + L.d + '</small></span><span class="st">' + (stars[k] ? "⭐".repeat(stars[k]) : "") + '</span></button>'
+      });
+      box.innerHTML = h;
+      box.querySelectorAll(".lv").forEach(function (b) {b.onclick = function () {var k = +b.dataset.k; if (k === 0 || stars[k - 1] > 0) {tap(); start(k)} else {wrong()} }});
+    }
+    function start(l) {level = l; i = 0; score = 0; mk(l); whoosh(); show()}
+    function grp(e, n, c) {var h = '<div class="grp ' + c + (n > 6 ? ' sm' : '') + '">'; for (var k = 0; k < n; k++)h += '<span class="it" style="animation-delay:' + k * 70 + 'ms">' + e + '</span>'; return h + '</div>'}
+    function show() {
+      locked = false; tries = 0; var d = Q[i], ans = d[1] + d[2], L = LV[level];
+      box.style.borderColor = L.c;
+      document.getElementById("q").textContent = "Question " + (i + 1) + "/" + NQ;
+      document.getElementById("s").textContent = "⭐ " + score;
+      document.getElementById("p").style.width = (i / NQ * 100) + "%";
+      document.getElementById("m").textContent = "🐻";
+      var o = [ans]; while (o.length < 4) {var v = ans + Math.floor(Math.random() * 7) - 3; if (v > 0 && o.indexOf(v) < 0) o.push(v)}
+      o.sort(function () {return Math.random() - .5});
+      var h = '<div class="pics">' + grp(d[0], d[1], "g1") + '<span class="plus">+</span>' + grp(d[0], d[2], "g2") + '</div>';
+      h += '<div class="eq">' + d[1] + ' + ' + d[2] + ' = <span id="ans">?</span></div><div class="choices">';
+      o.forEach(function (x, k) {h += '<button class="ch c' + k + '" data-v="' + x + '">' + x + '</button>'});
+      h += '</div><div class="msg" id="msg">👆 Count the pictures and tap the answer!</div>';
+      box.innerHTML = h;
+      box.querySelectorAll(".ch").forEach(function (b) {b.onclick = function () {pick(b, ans)}});
+    }
+    function pick(b, ans) {
+      if (locked) return; tap(); var v = +b.dataset.v, m = document.getElementById("msg");
+      if (v === ans) {
+        locked = true; if (tries === 0) score++; b.classList.add("good"); document.getElementById("ans").textContent = v;
+        var w = ["🎉 Great job!", "🌟 Superstar!", "👏 Awesome!", "🦄 Brilliant!"];
+        m.textContent = w[Math.floor(Math.random() * w.length)]; document.getElementById("m").textContent = "🥳";
+        document.getElementById("s").textContent = "⭐ " + score; document.getElementById("p").style.width = ((i + 1) / NQ * 100) + "%";
+        yay(); confetti(30);
+        box.querySelectorAll(".ch").forEach(function (x) {x.disabled = true});
+        var my = level; setTimeout(function () {if (level !== my || locked === false) return; whoosh(); i++; i < NQ ? show() : end()}, 1900);
+      } else {tries++; b.classList.add("bad"); b.disabled = true; wrong(); m.textContent = "😮 Oops! Try again, you can do it!"; document.getElementById("m").textContent = "🤔"}
+    }
+    function end() {
+      fanfare(); confetti(120); document.getElementById("m").textContent = "🏆";
+      var st = score >= 5 ? 3 : score >= 3 ? 2 : 1; if (st > stars[level]) {stars[level] = st; save()}
+      document.getElementById("s").textContent = "⭐ " + score;
+      var h = '<div class="big">🏆</div><h2 style="font-size:30px;margin:6px">Well done! ' + score + ' / ' + NQ + '</h2><div style="font-size:48px">' + "⭐".repeat(st) + '</div><p style="font-size:21px;margin:4px">You are a maths star! 🌈</p>';
+
+      h += '<button class="btn" id="rp">Play again 🔁</button>';
+      box.innerHTML = h;
+
+      document.getElementById("rp").onclick = function () {tap(); start(level)};
+
+    }
+
+    start(4);
+  </script>
+</body>
+
+</html>
