@@ -718,6 +718,43 @@
       padding: clamp(8px, 1.8vh, 18px);
       box-shadow: inset 0 3px 10px #0001, 0 0 0 3px #ffe9a8
     }
+
+    /* ---- lock to screen ---- */
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation
+    }
+
+    body {
+      min-height: 0;
+      height: 100vh;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
+      width: 100%
+    }
+
+    body::before {
+      position: fixed
+    }
+
+    .app {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-height: 96vh;
+      max-height: 96dvh;
+      overflow-y: auto;
+      scrollbar-width: none
+    }
+
+    .app::-webkit-scrollbar {
+      display: none
+    }
   </style>
 </head>
 
@@ -737,24 +774,24 @@
   <script>
     var TOYS = ["🧸", "🚗", "⚽", "🎈"];
     var LV = [
-      {n: "Fruits", e: "🍎", items: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍍", "🍒"], max: 5, c: "#ff4d6d", d: "Easy · totals up to 5"},
-      {n: "Vegetables", e: "🥕", items: ["🥕", "🌽", "🍅", "🥦", "🍆", "🥔", "🌶️", "🥒"], max: 8, c: "#2ec4b6", d: "Totals up to 8"},
-      {n: "Stationery", e: "✏️", items: ["✏️", "📏", "📒", "🖍️", "✂️", "📎", "🖊️", "📌"], max: 10, c: "#ff9f1c", d: "Totals up to 10"},
-      {n: "Chairs & Furniture", e: "🪑", items: ["🪑", "🪑", "🛏️", "🪞", "🚪", "🪟"], max: 12, c: "#3a86ff", d: "Totals up to 12"},
-      {n: "Super Mix", e: "🌈", items: null, max: 10, c: "#8338ec", d: "Everything mixed"}];
+      { n: "Fruits", e: "🍎", items: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍍", "🍒"], max: 5, c: "#ff4d6d", d: "Easy · totals up to 5" },
+      { n: "Vegetables", e: "🥕", items: ["🥕", "🌽", "🍅", "🥦", "🍆", "🥔", "🌶️", "🥒"], max: 8, c: "#2ec4b6", d: "Totals up to 8" },
+      { n: "Stationery", e: "✏️", items: ["✏️", "📏", "📒", "🖍️", "✂️", "📎", "🖊️", "📌"], max: 10, c: "#ff9f1c", d: "Totals up to 10" },
+      { n: "Chairs & Furniture", e: "🪑", items: ["🪑", "🪑", "🛏️", "🪞", "🚪", "🪟"], max: 12, c: "#3a86ff", d: "Totals up to 12" },
+      { n: "Super Mix", e: "🌈", items: null, max: 10, c: "#8338ec", d: "Everything mixed" }];
     var NQ = 5, level = 0, Q = [], i = 0, score = 0, tries = 0, locked = false, ac = null, stars = load();
     var box = document.getElementById("box");
-    function load() {try {var s = JSON.parse(localStorage.getItem("addfun5")); if (s && s.length === 5) return s} catch (e) { } return [0, 0, 0, 0, 0]}
-    function save() {try {localStorage.setItem("addfun5", JSON.stringify(stars))} catch (e) { } }
-    function sfx(f, d, delay, type, to) {setTimeout(function () {try {ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || "triangle"; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + d)} catch (e) { } }, delay || 0)}
-    function bell(f, d, w) {sfx(f, d, w, "sine"); sfx(f * 2, d * .6, w, "sine"); sfx(f * 3, d * .3, w, "sine")}
-    function tap() {sfx(350, .12, 0, "sine", 1100); sfx(1400, .05, 90, "sine")}
-    function wrong() {sfx(520, .3, 0, "sine", 220); sfx(380, .3, 230, "sine", 160)}
-    function whoosh() {sfx(180, .28, 0, "sine", 900); sfx(900, .08, 300, "sine", 1500)}
-    function yay() {[523, 659, 784, 1047].forEach(function (f, k) {bell(f, .35, k * 110)});[1568, 1976, 2349, 2637].forEach(function (f, k) {sfx(f, .12, 520 + k * 70, "sine")})}
-    function fanfare() {[523, 523, 784, 784, 880, 880, 784, 698, 698, 659, 659, 587, 587, 523].forEach(function (f, k) {bell(f, .4, k * 210)});[1047, 1319, 1568, 2093, 2637].forEach(function (f, k) {sfx(f, .15, 3100 + k * 90, "sine")}); bell(1047, 1.2, 3500)}
-    function confetti(n) {var c = ["#ff3d81", "#ffd23f", "#2ec4b6", "#3a86ff", "#8338ec", "#ff9f1c"]; for (var k = 0; k < n; k++) {var d = document.createElement("div"); d.className = "conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = c[k % 6]; d.style.borderRadius = k % 2 ? "50%" : "2px"; d.style.animationDelay = Math.random() * .4 + "s"; document.body.appendChild(d); setTimeout(function (x) {x.remove()}, 2400, d)} }
-    function pool(l) {if (LV[l].items) return LV[l].items; var a = []; for (var k = 0; k < 4; k++)a = a.concat(LV[k].items.slice(0, 3)); return a.concat(TOYS)}
+    function load() { try { var s = JSON.parse(localStorage.getItem("addfun5")); if (s && s.length === 5) return s } catch (e) { } return [0, 0, 0, 0, 0] }
+    function save() { try { localStorage.setItem("addfun5", JSON.stringify(stars)) } catch (e) { } }
+    function sfx(f, d, delay, type, to) { setTimeout(function () { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || "triangle"; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + d) } catch (e) { } }, delay || 0) }
+    function bell(f, d, w) { sfx(f, d, w, "sine"); sfx(f * 2, d * .6, w, "sine"); sfx(f * 3, d * .3, w, "sine") }
+    function tap() { sfx(350, .12, 0, "sine", 1100); sfx(1400, .05, 90, "sine") }
+    function wrong() { sfx(520, .3, 0, "sine", 220); sfx(380, .3, 230, "sine", 160) }
+    function whoosh() { sfx(180, .28, 0, "sine", 900); sfx(900, .08, 300, "sine", 1500) }
+    function yay() { [523, 659, 784, 1047].forEach(function (f, k) { bell(f, .35, k * 110) });[1568, 1976, 2349, 2637].forEach(function (f, k) { sfx(f, .12, 520 + k * 70, "sine") }) }
+    function fanfare() { [523, 523, 784, 784, 880, 880, 784, 698, 698, 659, 659, 587, 587, 523].forEach(function (f, k) { bell(f, .4, k * 210) });[1047, 1319, 1568, 2093, 2637].forEach(function (f, k) { sfx(f, .15, 3100 + k * 90, "sine") }); bell(1047, 1.2, 3500) }
+    function confetti(n) { var c = ["#ff3d81", "#ffd23f", "#2ec4b6", "#3a86ff", "#8338ec", "#ff9f1c"]; for (var k = 0; k < n; k++) { var d = document.createElement("div"); d.className = "conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = c[k % 6]; d.style.borderRadius = k % 2 ? "50%" : "2px"; d.style.animationDelay = Math.random() * .4 + "s"; document.body.appendChild(d); setTimeout(function (x) { x.remove() }, 2400, d) } }
+    function pool(l) { if (LV[l].items) return LV[l].items; var a = []; for (var k = 0; k < 4; k++)a = a.concat(LV[k].items.slice(0, 3)); return a.concat(TOYS) }
     function mk(l) {
       Q = []; var seen = {}, mx = LV[l].max, p = pool(l), tries = 0;
       while (Q.length < NQ && tries++ < 200) {
@@ -763,7 +800,7 @@
       }
       while (Q.length < NQ) Q.push([p[0], 1, mx - 1])
     }
-    function total() {return stars.reduce(function (a, b) {return a + b}, 0)}
+    function total() { return stars.reduce(function (a, b) { return a + b }, 0) }
     function menu() {
       document.getElementById("q").textContent = "Pick a level!"; document.getElementById("s").textContent = "⭐ " + total();
       document.getElementById("p").style.width = "0"; document.getElementById("m").textContent = "🐻";
@@ -773,10 +810,10 @@
         h += '<button class="lv' + (open ? '' : ' lock') + '" style="background:' + L.c + '" data-k="' + k + '"><span class="e">' + (open ? L.e : '🔒') + '</span><span><b>Level ' + (k + 1) + ': ' + L.n + '</b><small>' + L.d + '</small></span><span class="st">' + (stars[k] ? "⭐".repeat(stars[k]) : "") + '</span></button>'
       });
       box.innerHTML = h;
-      box.querySelectorAll(".lv").forEach(function (b) {b.onclick = function () {var k = +b.dataset.k; if (k === 0 || stars[k - 1] > 0) {tap(); start(k)} else {wrong()} }});
+      box.querySelectorAll(".lv").forEach(function (b) { b.onclick = function () { var k = +b.dataset.k; if (k === 0 || stars[k - 1] > 0) { tap(); start(k) } else { wrong() } } });
     }
-    function start(l) {level = l; i = 0; score = 0; mk(l); whoosh(); show()}
-    function grp(e, n, c) {var h = '<div class="grp ' + c + (n > 6 ? ' sm' : '') + '">'; for (var k = 0; k < n; k++)h += '<span class="it" style="animation-delay:' + k * 70 + 'ms">' + e + '</span>'; return h + '</div>'}
+    function start(l) { level = l; i = 0; score = 0; mk(l); whoosh(); show() }
+    function grp(e, n, c) { var h = '<div class="grp ' + c + (n > 6 ? ' sm' : '') + '">'; for (var k = 0; k < n; k++)h += '<span class="it" style="animation-delay:' + k * 70 + 'ms">' + e + '</span>'; return h + '</div>' }
     function show() {
       locked = false; tries = 0; var d = Q[i], ans = d[1] + d[2], L = LV[level];
       box.style.borderColor = L.c;
@@ -784,14 +821,14 @@
       document.getElementById("s").textContent = "⭐ " + score;
       document.getElementById("p").style.width = (i / NQ * 100) + "%";
       document.getElementById("m").textContent = "🐻";
-      var o = [ans]; while (o.length < 4) {var v = ans + Math.floor(Math.random() * 7) - 3; if (v > 0 && o.indexOf(v) < 0) o.push(v)}
-      o.sort(function () {return Math.random() - .5});
+      var o = [ans]; while (o.length < 4) { var v = ans + Math.floor(Math.random() * 7) - 3; if (v > 0 && o.indexOf(v) < 0) o.push(v) }
+      o.sort(function () { return Math.random() - .5 });
       var h = '<div class="pics">' + grp(d[0], d[1], "g1") + '<span class="plus">+</span>' + grp(d[0], d[2], "g2") + '</div>';
       h += '<div class="eq">' + d[1] + ' + ' + d[2] + ' = <span id="ans">?</span></div><div class="choices">';
-      o.forEach(function (x, k) {h += '<button class="ch c' + k + '" data-v="' + x + '">' + x + '</button>'});
+      o.forEach(function (x, k) { h += '<button class="ch c' + k + '" data-v="' + x + '">' + x + '</button>' });
       h += '</div><div class="msg" id="msg">👆 Count the pictures and tap the answer!</div>';
       box.innerHTML = h;
-      box.querySelectorAll(".ch").forEach(function (b) {b.onclick = function () {pick(b, ans)}});
+      box.querySelectorAll(".ch").forEach(function (b) { b.onclick = function () { pick(b, ans) } });
     }
     function pick(b, ans) {
       if (locked) return; tap(); var v = +b.dataset.v, m = document.getElementById("msg");
@@ -801,20 +838,20 @@
         m.textContent = w[Math.floor(Math.random() * w.length)]; document.getElementById("m").textContent = "🥳";
         document.getElementById("s").textContent = "⭐ " + score; document.getElementById("p").style.width = ((i + 1) / NQ * 100) + "%";
         yay(); confetti(30);
-        box.querySelectorAll(".ch").forEach(function (x) {x.disabled = true});
-        var my = level; setTimeout(function () {if (level !== my || locked === false) return; whoosh(); i++; i < NQ ? show() : end()}, 1900);
-      } else {tries++; b.classList.add("bad"); b.disabled = true; wrong(); m.textContent = "😮 Oops! Try again, you can do it!"; document.getElementById("m").textContent = "🤔"}
+        box.querySelectorAll(".ch").forEach(function (x) { x.disabled = true });
+        var my = level; setTimeout(function () { if (level !== my || locked === false) return; whoosh(); i++; i < NQ ? show() : end() }, 1900);
+      } else { tries++; b.classList.add("bad"); b.disabled = true; wrong(); m.textContent = "😮 Oops! Try again, you can do it!"; document.getElementById("m").textContent = "🤔" }
     }
     function end() {
       fanfare(); confetti(120); document.getElementById("m").textContent = "🏆";
-      var st = score >= 5 ? 3 : score >= 3 ? 2 : 1; if (st > stars[level]) {stars[level] = st; save()}
+      var st = score >= 5 ? 3 : score >= 3 ? 2 : 1; if (st > stars[level]) { stars[level] = st; save() }
       document.getElementById("s").textContent = "⭐ " + score;
       var h = '<div class="big">🏆</div><h2 style="font-size:30px;margin:6px">Well done! ' + score + ' / ' + NQ + '</h2><div style="font-size:48px">' + "⭐".repeat(st) + '</div><p style="font-size:21px;margin:4px">You are a maths star! 🌈</p>';
 
       h += '<button class="btn" id="rp">Play again 🔁</button>';
       box.innerHTML = h;
 
-      document.getElementById("rp").onclick = function () {tap(); start(level)};
+      document.getElementById("rp").onclick = function () { tap(); start(level) };
 
     }
 
